@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copa FIFA — Torneo Eliminatorio (Turso)</title>
+  <style>
+    :root {
+      --linea: rgba(255, 255, 255, 0.24);
+      --dorado: #facc15;
+      --blanco: #f8fafc;
+      --gris: #cbd5e1;
+      --verde-btn: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 50px;
+      color: var(--blanco);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #07331d 0px,
+          #07331d 60px,
+          #093d23 60px,
+          #093d23 120px
+        );
+      min-height: 100vh;
+    }
+
+    .estadio {
+      max-width: 1060px;
+      margin: 0 auto;
+      border: 2px solid var(--linea);
+      border-radius: 18px;
+      padding: 24px;
+      background: rgba(6, 32, 19, 0.9);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-fifa {
+      text-align: center;
+      border-bottom: 2px dashed var(--linea);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .header-fifa h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--dorado);
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.3);
+    }
+
+    .header-fifa p {
+      margin: 6px 0 0;
+      color: var(--gris);
+      font-size: 14px;
+    }
+
+    .badge-estado {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid var(--dorado);
+      color: var(--dorado);
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: rgba(11, 70, 40, 0.55);
+      border: 1.5px solid var(--linea);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #86efac;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #041f11;
+      color: var(--blanco);
+      font-size: 14px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-verde { background: var(--verde-btn); color: white; width: 100%; }
+    .btn-dorado { background: var(--dorado); color: #052e16; width: 100%; margin-top: 8px; }
+    .btn-rojo { background: #b91c1c; color: white; font-size: 12px; padding: 7px 12px; }
+    .btn-azul { background: #0284c7; color: white; font-size: 13px; padding: 8px 14px; }
+
+    .alerta {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+    .alerta.ok {
+      display: block;
+      background: rgba(22, 163, 74, 0.25);
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+    }
+    .alerta.err {
+      display: block;
+      background: rgba(220, 38, 38, 0.28);
+      border: 1px solid #f87171;
+      color: #fecaca;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--linea);
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    th {
+      background: rgba(4, 31, 17, 0.85);
+      color: var(--dorado);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .marcador-card {
+      background: rgba(4, 31, 17, 0.88);
+      border: 1.5px solid var(--linea);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 70px auto 70px auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .equipo-lado { font-weight: bold; font-size: 15px; }
+    .equipo-lado.local { text-align: right; }
+    .equipo-lado.visita { text-align: left; }
+
+    .gol-input {
+      margin: 0;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 6px;
+    }
+
+    .vs-pill {
+      background: var(--dorado);
+      color: #052e16;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .campeon-banner {
+      text-align: center;
+      padding: 24px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(22, 163, 74, 0.3));
+      border: 2px solid var(--dorado);
+      margin-bottom: 20px;
+    }
+
+    .campeon-banner h2 {
+      justify-content: center;
+      font-size: 24px;
+      color: var(--dorado);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .marcador-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .equipo-lado.local, .equipo-lado.visita { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="estadio">
+    <div class="header-fifa">
+      <h1>⚽ Copa FIFA — Torneo Eliminatorio</h1>
+      <p>10 Clubes • Sorteo Aleatorio • Llaves Eliminatorias • Estadísticas en vivo en Turso</p>
+      <div id="estado-torneo" class="badge-estado">Cargando torneo...</div>
+    </div>
+
+    <div id="alerta" class="alerta"></div>
+    <div id="zona-campeon"></div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>👕 Inscripción de Clubes (<span id="contador-equipos">0</span>/10)</h2>
+        <form id="form-club">
+          <input type="text" id="club-nombre" placeholder="Club / Jugador (ej. Real Madrid - Juan)" required />
+          <input type="text" id="club-siglas" placeholder="Siglas (2 a 4 letras, ej. RMA)" minlength="2" maxlength="4" required />
+          <button type="submit" id="btn-agregar" class="btn-verde">➕ Inscribir Equipo</button>
+        </form>
+
+        <button type="button" id="btn-sortear" class="btn-dorado" disabled>
+          🎲 Sortear Enfrentamientos (Requiere 10 equipos)
+        </button>
+
+        <div style="margin-top: 14px; display: flex; justify-content: space-between; gap: 8px;">
+          <button type="button" id="btn-refrescar" class="btn-azul">🔄 Sincronizar Turso</button>
+          <button type="button" id="btn-reiniciar" class="btn-rojo">🗑️ Reiniciar Torneo</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>📊 Tabla General en Turso (V / E / D)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>PJ</th>
+              <th>V</th>
+              <th>E</th>
+              <th>D</th>
+              <th>GF</th>
+              <th>GC</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-posiciones">
+            <tr><td colspan="7">Cargando datos de Turso...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 id="titulo-ronda">🏟️ Enfrentamientos del Torneo</h2>
+      <div id="lista-partidos">
+        <p style="color: #cbd5e1; font-size: 14px;">Inscribe los 10 equipos y presiona <strong>Sortear Enfrentamientos</strong> para armar las llaves al azar.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TURSO_HTTP_URL = "https://torneofifa-yutin.aws-us-west-2.turso.io";
+    const TURSO_AUTH_TOKEN = "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY5NzYyODMsImlkIjoiMDFhMjY0MWYtYjkwMS03MmFmLWIyZTktMWFjNzFlZmZkMjk4Iiwia2lkIjoiZDNsZnFVVVdTRDdBUFZqRC1iampCdEVoazlwNnVHOFZLZ1NvbXNldE51USIsInJpZCI6IjFkNjUxNWViLTBmZTItNGIwMS05ZmNmLWVhZGMxMGY0MDMyNSJ9.joOPCVJSWYSurl69dI3XfIzo_7N-NRgbCP7_LaViwNmuN6px9ToKDwXNS3dN6qt6-48p1oc4GUJcvaWh_FtfCA";
+
+    async function ejecutarSQL(sql, args = []) {
+      const formattedArgs = args.map((val) => {
+        if (val === null || val === undefined) return { type: "null" };
+        if (typeof val === "number" && Number.isInteger(val)) return { type: "integer", value: String(val) };
+        if (typeof val === "number") return { type: "float", value: val };
+        return { type: "text", value: String(val) };
+      });
+
+      const response = await fetch(`${TURSO_HTTP_URL}/v2/pipeline`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${TURSO_AUTH_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          requests: [
+            { type: "execute", stmt: { sql: sql, args: formattedArgs } },
+            { type: "close" }
+          ]
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || `Error HTTP ${response.status}`);
+
+      const firstResult = data.results && data.results[0];
+      if (!firstResult || firstResult.type === "error") {
+        throw new Error(firstResult?.error?.message || "Error SQL en Turso.");
+      }
+      return firstResult.response.result;
+    }
+
+    function alerta(msg, esError = false) {
+      const el = document.getElementById("alerta");
+      el.textContent = msg;
+      el.className = `alerta ${esError ? "err" : "ok"}`;
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mezclar(array) {
+      const copia = [...array];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    async function inicializarTablasSiNoExisten() {
+      await ejecutarSQL(`
+        CREATE TABLE IF NOT EXISTS equipos_fifa (
+          id_equipo INTEGER PRIMARY KEY AUTOINCREMENT,
+          nombre TEXT NOT NULL UNIQUE,
+          siglas TEXT NOT NULL UNIQUE CHECK (length(siglas) BETWEEN 2 AND 4),
+          victorias INTEGER NOT NULL DEFAULT 0 CHECK (victorias >= 0),
+          empates INTEGER NOT NULL DEFAULT 0 CHECK (empates >= 0),
+          derrotas INTEGER NOT NULL DEFAULT 0 CHECK (derrotas >= 0),
+          goles_favor INTEGER NOT NULL DEFAULT 0 CHECK (goles_favor >= 0),
+          goles_contra INTEGER NOT NULL DEFAULT 0 CHECK (goles_contra >= 0)
+        );
+      `);
+
+      await ejecutarSQL(`
+        CREATE TABLE IF NOT EXISTS enfrentamientos_fifa (
+          id_partido INTEGER PRIMARY KEY AUTOINCREMENT,
+          ronda INTEGER NOT NULL CHECK (ronda >= 1),
+          nombre_ronda TEXT NOT NULL,
+          id_local INTEGER NOT NULL,
+          id_visita INTEGER NOT NULL,
+          goles_local INTEGER CHECK (goles_local >= 0),
+          goles_visita INTEGER CHECK (goles_visita >= 0),
+          id_ganador INTEGER,
+          jugado INTEGER NOT NULL DEFAULT 0 CHECK (jugado IN (0, 1))
+        );
+      `);
+    }
+
+    async function cargarTodo() {
+      try {
+        await inicializarTablasSiNoExisten();
+
+        const resEq = await ejecutarSQL(`
+          SELECT id_equipo, nombre, siglas, victorias, empates, derrotas, goles_favor, goles_contra
+          FROM equipos_fifa
+          ORDER BY victorias DESC, empates DESC, (goles_favor - goles_contra) DESC, id_equipo ASC;
+        `);
+
+        const equipos = resEq.rows.map(r => ({
+          id: Number(r[0].value),
+          nombre: r[1].value,
+          siglas: r[2].value,
+          v: Number(r[3].value),
+          e: Number(r[4].value),
+          d: Number(r[5].value),
+          gf: Number(r[6].value),
+          gc: Number(r[7].value)
+        }));
+
+        const mapaEquipos = {};
+        equipos.forEach(eq => mapaEquipos[eq.id] = eq);
+
+        const resPart = await ejecutarSQL(`
+          SELECT id_partido, ronda, nombre_ronda, id_local, id_visita, goles_local, goles_visita, id_ganador, jugado
+          FROM enfrentamientos_fifa
+          ORDER BY ronda DESC, id_partido ASC;
+        `);
+
+        const partidos = resPart.rows.map(r => ({
+          id: Number(r[0].value),
+          ronda: Number(r[1].value),
+          nombre_ronda: r[2].value,
+          id_local: Number(r[3].value),
+          id_visita: Number(r[4].value),
+          goles_local: r[5].type === "null" ? null : Number(r[5].value),
+          goles_visita: r[6].type === "null" ? null : Number(r[6].value),
+          id_ganador: r[7].type === "null" ? null : Number(r[7].value),
+          jugado: Number(r[8].value)
+        }));
+
+        renderTablaEquipos(equipos);
+        renderControlInscripcion(equipos, partidos);
+        renderEnfrentamientos(partidos, mapaEquipos);
+      } catch (err) {
+        alerta(`❌ Error al conectar con Turso: ${err.message}`, true);
+      }
+    }
+
+    function renderTablaEquipos(equipos) {
+      const tbody = document.getElementById("tabla-posiciones");
+      if (equipos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">Aún no hay clubes inscritos en Turso.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = equipos.map(eq => {
+        const pj = eq.v + eq.e + eq.d;
+        return `
+          <tr>
+            <td><strong>${esc(eq.nombre)}</strong> <span style="color:#facc15;">[${esc(eq.siglas)}]</span></td>
+            <td>${pj}</td>
+            <td style="color:#4ade80; font-weight:bold;">${eq.v}</td>
+            <td style="color:#facc15; font-weight:bold;">${eq.e}</td>
+            <td style="color:#f87171; font-weight:bold;">${eq.d}</td>
+            <td>${eq.gf}</td>
+            <td>${eq.gc}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderControlInscripcion(equipos, partidos) {
+      document.getElementById("contador-equipos").textContent = equipos.length;
+      const btnAgregar = document.getElementById("btn-agregar");
+      const btnSortear = document.getElementById("btn-sortear");
+      const badge = document.getElementById("estado-torneo");
+
+      const torneoIniciado = partidos.length > 0;
+      btnAgregar.disabled = equipos.length >= 10 || torneoIniciado;
+
+      if (!torneoIniciado) {
+        if (equipos.length < 10) {
+          btnSortear.disabled = true;
+          btnSortear.textContent = `🎲 Faltan ${10 - equipos.length} equipos para sortear`;
+          badge.textContent = `Fase de Inscripción (${equipos.length}/10 clubes)`;
+        } else {
+          btnSortear.disabled = false;
+          btnSortear.textContent = "🎲 ¡Sortear Ronda 1 Ahora!";
+          badge.textContent = "10/10 Clubes listos — Esperando sorteo";
+        }
+      } else {
+        btnSortear.disabled = true;
+        btnSortear.textContent = "⚽ Torneo en curso";
+        const rondaActual = Math.max(...partidos.map(p => p.ronda));
+        const nombreRonda = partidos.find(p => p.ronda === rondaActual)?.nombre_ronda || `Ronda ${rondaActual}`;
+        badge.textContent = `En juego: ${nombreRonda}`;
+      }
+    }
+
+    function renderEnfrentamientos(partidos, mapaEquipos) {
+      const contenedor = document.getElementById("lista-partidos");
+      const zonaCampeon = document.getElementById("zona-campeon");
+      zonaCampeon.innerHTML = "";
+
+      if (partidos.length === 0) {
+        contenedor.innerHTML = '<p style="color:#cbd5e1; font-size:14px;">Inscribe los 10 equipos y presiona <strong>Sortear Enfrentamientos</strong> para armar las llaves al azar.</p>';
+        return;
+      }
+
+      const finalJugada = partidos.find(p => p.ronda === 4 && p.jugado === 1);
+      if (finalJugada && mapaEquipos[finalJugada.id_ganador]) {
+        const camp = mapaEquipos[finalJugada.id_ganador];
+        document.getElementById("estado-torneo").textContent = `🏆 CAMPEÓN: ${camp.nombre}`;
+        zonaCampeon.innerHTML = `
+          <div class="campeon-banner">
+            <h2>🏆 ¡CAMPEÓN DE LA COPA FIFA! 🏆</h2>
+            <p style="font-size: 20px; font-weight: bold; margin: 4px 0;">${esc(camp.nombre)} [${esc(camp.siglas)}]</p>
+            <p style="color: #cbd5e1; font-size: 14px; margin: 0;">Récord: ${camp.v} Victorias • ${camp.e} Empates • ${camp.d} Derrotas</p>
+          </div>
+        `;
+      }
+
+      const rondas = [...new Set(partidos.map(p => p.ronda))].sort((a, b) => b - a);
+
+      contenedor.innerHTML = rondas.map(numRonda => {
+        const lista = partidos.filter(p => p.ronda === numRonda);
+        const titulo = lista[0].nombre_ronda;
+
+        const cards = lista.map(p => {
+          const local = mapaEquipos[p.id_local] || { nombre: "Equipo Local", siglas: "LOC" };
+          const visita = mapaEquipos[p.id_visita] || { nombre: "Equipo Visita", siglas: "VIS" };
+
+          if (p.jugado === 1) {
+            const ganador = mapaEquipos[p.id_ganador];
+            const fueEmpate = p.goles_local === p.goles_visita;
+            return `
+              <div class="marcador-card" style="opacity: 0.92; border-color: #4ade80;">
+                <div class="equipo-lado local">${esc(local.nombre)} [${esc(local.siglas)}]</div>
+                <span class="vs-pill">FINAL</span>
+                <div style="text-align:center; font-size:18px; font-weight:bold;">${p.goles_local}</div>
+                <div style="text-align:center;">-</div>
+                <div style="text-align:center; font-size:18px; font-weight:bold;">${p.goles_visita}</div>
+                <div></div>
+                <div class="equipo-lado visita">${esc(visita.nombre)} [${esc(visita.siglas)}]</div>
+                <div style="color:#facc15; font-size:13px; font-weight:bold;">
+                  Avanza: ${esc(ganador?.siglas || "")} ${fueEmpate ? "(Penales)" : ""}
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="marcador-card">
+              <div class="equipo-lado local">${esc(local.nombre)} [${esc(local.siglas)}]</div>
+              <span class="vs-pill">VS</span>
+              <input type="number" min="0" value="0" id="gl-${p.id}" class="gol-input" />
+              <div style="text-align:center; font-weight:bold;">:</div>
+              <input type="number" min="0" value="0" id="gv-${p.id}" class="gol-input" />
+              <div></div>
+              <div class="equipo-lado visita">${esc(visita.nombre)} [${esc(visita.siglas)}]</div>
+              <button type="button" class="btn-verde" onclick="registrarResultado(${p.id}, ${p.ronda}, ${local.id}, ${visita.id}, '${esc(local.nombre)}', '${esc(visita.nombre)}')">
+                ⚽ Guardar
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        return `<h3 style="color:#facc15; margin: 16px 0 10px;">${esc(titulo)}</h3>${cards}`;
+      }).join("");
+    }
+
+    document.getElementById("form-club").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("club-nombre").value.trim();
+      const siglas = document.getElementById("club-siglas").value.trim().toUpperCase();
+      if (!nombre || siglas.length < 2 || siglas.length > 4) {
+        alerta("⚠️ El nombre es obligatorio y las siglas deben tener entre 2 y 4 letras.", true);
+        return;
+      }
+
+      try {
+        const resCount = await ejecutarSQL("SELECT COUNT(*) FROM equipos_fifa;");
+        const total = Number(resCount.rows[0][0].value);
+        if (total >= 10) {
+          alerta("⚠️ Ya están inscritos los 10 equipos permitidos.", true);
+          return;
+        }
+
+        await ejecutarSQL(
+          "INSERT INTO equipos_fifa (nombre, siglas) VALUES (?, ?);",
+          [nombre, siglas]
+        );
+        document.getElementById("club-nombre").value = "";
+        document.getElementById("club-siglas").value = "";
+        alerta(`✅ Club "${nombre} [${siglas}]" inscrito en Turso.`);
+        await cargarTodo();
+      } catch (err) {
+        alerta(`❌ No se pudo inscribir (¿nombre o siglas repetidas?): ${err.message}`, true);
+      }
+    });
+
+    document.getElementById("btn-sortear").addEventListener("click", async () => {
+      try {
+        const resEq = await ejecutarSQL("SELECT id_equipo FROM equipos_fifa;");
+        if (resEq.rows.length !== 10) {
+          alerta("⚠️ Necesitas exactamente 10 equipos inscritos para sortear.", true);
+          return;
+        }
+
+        const ids = mezclar(resEq.rows.map(r => Number(r[0].value)));
+
+        for (let i = 0; i < 10; i += 2) {
+          await ejecutarSQL(
+            `INSERT INTO enfrentamientos_fifa (ronda, nombre_ronda, id_local, id_visita)
+             VALUES (1, 'Ronda 1 — Eliminatoria Inicial (5 Partidos)', ?, ?);`,
+            [ids[i], ids[i + 1]]
+          );
+        }
+
+        alerta("🎲 ¡Sorteo realizado! Se generaron los 5 enfrentamientos aleatorios de la Ronda 1.");
+        await cargarTodo();
+      } catch (err) {
+        alerta(`❌ Error al sortear: ${err.message}`, true);
+      }
+    });
+
+    async function registrarResultado(idPartido, ronda, idLocal, idVisita, nomLocal, nomVisita) {
+      const gl = parseInt(document.getElementById(`gl-${idPartido}`).value, 10);
+      const gv = parseInt(document.getElementById(`gv-${idPartido}`).value, 10);
+
+      if (isNaN(gl) || isNaN(gv) || gl < 0 || gv < 0) {
+        alerta("⚠️ Ingresa marcadores válidos (0 o más).", true);
+        return;
+      }
+
+      let idGanador = null;
+      const esEmpate = gl === gv;
+
+      if (gl > gv) {
+        idGanador = idLocal;
+      } else if (gv > gl) {
+        idGanador = idVisita;
+      } else {
+        const localGanaPenales = confirm(
+          `¡Empate ${gl} - ${gv}!\nSe registrará un EMPATE en Turso para ambos.\n\nPara definir quién avanza de ronda en penales:\n• Presiona ACEPTAR si gana ${nomLocal}\n• Presiona CANCELAR si gana ${nomVisita}`
+        );
+        idGanador = localGanaPenales ? idLocal : idVisita;
+      }
+
+      try {
+        await ejecutarSQL(
+          `UPDATE enfrentamientos_fifa
+           SET goles_local = ?, goles_visita = ?, id_ganador = ?, jugado = 1
+           WHERE id_partido = ?;`,
+          [gl, gv, idGanador, idPartido]
+        );
+
+        if (esEmpate) {
+          await ejecutarSQL(
+            "UPDATE equipos_fifa SET empates = empates + 1, goles_favor = goles_favor + ?, goles_contra = goles_contra + ? WHERE id_equipo = ?;",
+            [gl, gv, idLocal]
+          );
+          await ejecutarSQL(
+            "UPDATE equipos_fifa SET empates = empates + 1, goles_favor = goles_favor + ?, goles_contra = goles_contra + ? WHERE id_equipo = ?;",
+            [gv, gl, idVisita]
+          );
+        } else {
+          const idPerdedor = idGanador === idLocal ? idVisita : idLocal;
+          const golesGanador = idGanador === idLocal ? gl : gv;
+          const golesPerdedor = idGanador === idLocal ? gv : gl;
+
+          await ejecutarSQL(
+            "UPDATE equipos_fifa SET victorias = victorias + 1, goles_favor = goles_favor + ?, goles_contra = goles_contra + ? WHERE id_equipo = ?;",
+            [golesGanador, golesPerdedor, idGanador]
+          );
+          await ejecutarSQL(
+            "UPDATE equipos_fifa SET derrotas = derrotas + 1, goles_favor = goles_favor + ?, goles_contra = goles_contra + ? WHERE id_equipo = ?;",
+            [golesPerdedor, golesGanador, idPerdedor]
+          );
+        }
+
+        await verificarAvanceDeRonda(ronda);
+
+        alerta("✅ Resultado guardado en Turso y tabla actualizada.");
+        await cargarTodo();
+      } catch (err) {
+        alerta(`❌ Error al guardar resultado: ${err.message}`, true);
+      }
+    }
+
+    async function verificarAvanceDeRonda(rondaActual) {
+      const resPendientes = await ejecutarSQL(
+        "SELECT COUNT(*) FROM enfrentamientos_fifa WHERE ronda = ? AND jugado = 0;",
+        [rondaActual]
+      );
+      const pendientes = Number(resPendientes.rows[0][0].value);
+      if (pendientes > 0) return;
+
+      const resGanadores = await ejecutarSQL(
+        "SELECT id_ganador FROM enfrentamientos_fifa WHERE ronda = ?;",
+        [rondaActual]
+      );
+      const ganadores = mezclar(resGanadores.rows.map(r => Number(r[0].value)));
+
+      if (rondaActual === 1 && ganadores.length === 5) {
+        await ejecutarSQL(
+          `INSERT INTO enfrentamientos_fifa (ronda, nombre_ronda, id_local, id_visita)
+           VALUES (2, 'Ronda 2 — Repechaje por el 4to boleto a Semifinales', ?, ?);`,
+          [ganadores[0], ganadores[1]]
+        );
+      } else if (rondaActual === 2) {
+        const resR1 = await ejecutarSQL("SELECT id_ganador FROM enfrentamientos_fifa WHERE ronda = 1;");
+        const r1Ids = resR1.rows.map(r => Number(r[0].value));
+
+        const resR2Part = await ejecutarSQL("SELECT id_local, id_visita, id_ganador FROM enfrentamientos_fifa WHERE ronda = 2;");
+        const locR2 = Number(resR2Part.rows[0][0].value);
+        const visR2 = Number(resR2Part.rows[0][1].value);
+        const ganR2 = Number(resR2Part.rows[0][2].value);
+
+        const directos = r1Ids.filter(id => id !== locR2 && id !== visR2);
+        const semifinalistas = mezclar([...directos, ganR2]);
+
+        await ejecutarSQL(
+          `INSERT INTO enfrentamientos_fifa (ronda, nombre_ronda, id_local, id_visita)
+           VALUES (3, 'Ronda 3 — Semifinales', ?, ?);`,
+          [semifinalistas[0], semifinalistas[1]]
+        );
+        await ejecutarSQL(
+          `INSERT INTO enfrentamientos_fifa (ronda, nombre_ronda, id_local, id_visita)
+           VALUES (3, 'Ronda 3 — Semifinales', ?, ?);`,
+          [semifinalistas[2], semifinalistas[3]]
+        );
+      } else if (rondaActual === 3 && ganadores.length === 2) {
+        await ejecutarSQL(
+          `INSERT INTO enfrentamientos_fifa (ronda, nombre_ronda, id_local, id_visita)
+           VALUES (4, 'Ronda 4 — GRAN FINAL 🏆', ?, ?);`,
+          [ganadores[0], ganadores[1]]
+        );
+      }
+    }
+
+    document.getElementById("btn-refrescar").addEventListener("click", cargarTodo);
+
+    document.getElementById("btn-reiniciar").addEventListener("click", async () => {
+      if (!confirm("¿Seguro que quieres borrar todos los equipos y partidos del torneo FIFA en Turso para empezar de cero?")) return;
+      try {
+        await ejecutarSQL("DELETE FROM enfrentamientos_fifa;");
+        await ejecutarSQL("DELETE FROM equipos_fifa;");
+        alerta("🔄 Torneo reiniciado en Turso. Ya puedes inscribir nuevos equipos.");
+        await cargarTodo();
+      } catch (err) {
+        alerta(`❌ Error al reiniciar: ${err.message}`, true);
+      }
+    });
+
+    cargarTodo();
+  </script>
+</body>
+</html>

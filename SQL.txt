@@ -1,0 +1,93 @@
+-- ============================================================================
+-- Sistema de Gestión de Torneo Eliminatorio FIFA (10 Equipos)
+-- Base de datos: Turso / libSQL (SQLite)
+-- ============================================================================
+
+PRAGMA foreign_keys = ON;
+
+-- Limpieza previa (opcional, útil para pruebas limpias)
+DROP TRIGGER IF EXISTS trg_validar_ganador_partido;
+DROP TABLE IF EXISTS enfrentamientos_fifa;
+DROP TABLE IF EXISTS equipos_fifa;
+
+-- ----------------------------------------------------------------------------
+-- 1. Tabla: equipos_fifa
+-- Almacena los 10 clubes/participantes y sus estadísticas acumuladas
+-- ----------------------------------------------------------------------------
+CREATE TABLE equipos_fifa (
+    id_equipo INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL UNIQUE,
+    siglas TEXT NOT NULL UNIQUE CHECK (length(siglas) BETWEEN 2 AND 4),
+    victorias INTEGER NOT NULL DEFAULT 0 CHECK (victorias >= 0),
+    empates INTEGER NOT NULL DEFAULT 0 CHECK (empates >= 0),
+    derrotas INTEGER NOT NULL DEFAULT 0 CHECK (derrotas >= 0),
+    goles_favor INTEGER NOT NULL DEFAULT 0 CHECK (goles_favor >= 0),
+    goles_contra INTEGER NOT NULL DEFAULT 0 CHECK (goles_contra >= 0),
+    creado_en TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ----------------------------------------------------------------------------
+-- 2. Tabla: enfrentamientos_fifa
+-- Almacena los cruces por ronda, marcadores y ganador que avanza
+-- ----------------------------------------------------------------------------
+CREATE TABLE enfrentamientos_fifa (
+    id_partido INTEGER PRIMARY KEY AUTOINCREMENT,
+    ronda INTEGER NOT NULL CHECK (ronda >= 1),
+    nombre_ronda TEXT NOT NULL,
+    id_local INTEGER NOT NULL,
+    id_visita INTEGER NOT NULL,
+    goles_local INTEGER CHECK (goles_local >= 0),
+    goles_visita INTEGER CHECK (goles_visita >= 0),
+    id_ganador INTEGER,
+    jugado INTEGER NOT NULL DEFAULT 0 CHECK (jugado IN (0, 1)),
+    actualizado_en TEXT,
+    CHECK (id_local != id_visita),
+    FOREIGN KEY (id_local) REFERENCES equipos_fifa(id_equipo) ON DELETE CASCADE,
+    FOREIGN KEY (id_visita) REFERENCES equipos_fifa(id_equipo) ON DELETE CASCADE,
+    FOREIGN KEY (id_ganador) REFERENCES equipos_fifa(id_equipo)
+);
+
+-- ----------------------------------------------------------------------------
+-- 3. Índices para consultas rápidas de rondas y tabla de posiciones
+-- ----------------------------------------------------------------------------
+CREATE INDEX idx_enfrentamientos_ronda_jugado
+    ON enfrentamientos_fifa (ronda, jugado);
+
+CREATE INDEX idx_equipos_fifa_posiciones
+    ON equipos_fifa (victorias DESC, empates DESC, goles_favor DESC);
+
+-- ----------------------------------------------------------------------------
+-- 4. Trigger: Valida que el ganador pertenezca al partido y marca fecha
+-- ----------------------------------------------------------------------------
+CREATE TRIGGER trg_validar_ganador_partido
+AFTER UPDATE OF jugado ON enfrentamientos_fifa
+WHEN NEW.jugado = 1
+BEGIN
+    SELECT RAISE(ABORT, 'El equipo ganador debe ser local o visita del enfrentamiento.')
+    WHERE NEW.id_ganador IS NOT NULL
+      AND NEW.id_ganador != NEW.id_local
+      AND NEW.id_ganador != NEW.id_visita;
+
+    UPDATE enfrentamientos_fifa
+    SET actualizado_en = datetime('now')
+    WHERE id_partido = NEW.id_partido;
+END;
+
+-- ----------------------------------------------------------------------------
+-- 5. Consultas útiles de verificación y tabla general
+-- ----------------------------------------------------------------------------
+-- Tabla de posiciones con Partidos Jugados (PJ), Diferencia de Goles (DG) y Pts
+SELECT
+    id_equipo,
+    nombre AS equipo,
+    siglas,
+    (victorias + empates + derrotas) AS pj,
+    victorias AS v,
+    empates AS e,
+    derrotas AS d,
+    goles_favor AS gf,
+    goles_contra AS gc,
+    (goles_favor - goles_contra) AS dg,
+    (victorias * 3 + empates) AS pts
+FROM equipos_fifa
+ORDER BY pts DESC, v DESC, dg DESC, gf DESC, nombre ASC;
